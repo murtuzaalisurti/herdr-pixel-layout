@@ -27,6 +27,7 @@ To update an existing install, ask your agent to update the Herdr pixel layout f
 
 ## Customize
 
+- **Pane gaps, fading and the status bar:** Settings › Look while the layout is active (Herdr 0.1.19+).
 - **Accent color:** `ORANGE` at the top of both `mods/*/main.js`.
 - **Scenes:** `mods/pixel-agents/art/*.svg`, 32×32 pixel art.
 - **How the spaces/agents split the height:** the `weight` values of the `spaces` and `agents` blocks in `layouts/pixel.json`.

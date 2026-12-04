@@ -27,6 +27,22 @@ function folder(cwd) {
   return cwd === h ? "~" : cwd.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;
 }
 
+// Same as Herdr's sheet-pane: text colors that read on a full-screen program's background.
+function programInk(theme, background) {
+  const rgb = [1, 3, 5].map(i => parseInt(background.slice(i, i + 2), 16));
+  const linear = channel => {
+    const srgb = channel / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  };
+  const light = 0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2]);
+  const ink = (light + 0.05) / 0.05 >= 1.05 / (light + 0.05) ? 0 : 255;
+  const mix = weight => "#" + rgb.map(channel =>
+    Math.round(channel + (ink - channel) * weight).toString(16).padStart(2, "0")
+  ).join("");
+  const foreground = mix(1);
+  return { ...theme, foreground, muted: foreground, dim: mix(0.78), border: mix(0.3), working: foreground, blocked: foreground, done: foreground, idle: foreground };
+}
+
 export default class Pane extends View {
   init() { this.hovered = false; }
 
@@ -50,10 +66,12 @@ export default class Pane extends View {
   }
 
   render(cx) {
-    const t = theme();
     const p = this.me();
     if (!p) return div();
-    const name = ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
+    const background = p.program_background;
+    const t = background ? programInk(theme(), background) : theme();
+    const accent = background ? t.foreground : ORANGE;
+    const name = p.name || ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
     const pic = icon(p.program, 14, t.dim);
     const st = p.status;
     const pane = p.pane;
@@ -63,16 +81,16 @@ export default class Pane extends View {
       .px(10)
       .gap(8)
       .items_center()
-      .bg(t.background)
+      .when(!background, el => el.bg(t.background))
       .border_b(2)
-      .border_color(p.focused ? ORANGE + "66" : t.border)
+      .border_color(p.focused ? accent + "66" : t.border)
       .on_hover((hovered, cx) => { this.hovered = hovered; cx.notify(); })
       .on_click(() => run("pane.focus", { pane }))
       .when(Boolean(pic), (el) => el.child(pic))
-      .child(div().size(6).flex_none().bg(p.focused ? ORANGE : t.border))
+      .child(div().size(6).flex_none().bg(p.focused ? accent : t.border))
       .child(div().flex_none().truncate().max_w(260).font_family(PX).text_size(16).line_height("16px")
-        .text_color(p.focused ? ORANGE : t.muted).child(name.toUpperCase()))
-      .child(div().flex_1().truncate().font_family(PXS).text_size(11).text_color(t.dim).child(folder(p.cwd)))
+        .text_color(p.focused ? accent : t.muted).child(name.toUpperCase()))
+      .child(div().flex_1().truncate().font_family(PXS).text_size(11).text_color(t.dim).child(p.branch ? `${folder(p.cwd)} · ${p.branch}` : folder(p.cwd)))
       .when(Boolean(st), el => el.child(div().flex_none().px(4).h(15).flex().items_center().border_1().border_color(t[st] ?? t.dim)
         .font_family(PXS).font_weight(700).text_size(11).text_color(t[st] ?? t.dim).child(BADGE[st] ?? st.toUpperCase())))
       .when(this.hovered, el => el

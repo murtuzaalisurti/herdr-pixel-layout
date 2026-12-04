@@ -36,11 +36,12 @@ Inspired by typecraft's retro pixel Herdr setup: https://www.youtube.com/watch?v
 
 **Panes**, the frame around each terminal, set on the `main` block:
 
-- Frame: square corners (radius 0), a 2px `border` outline, and a 2px `#f0a04b` outline when focused. There is 8px between panes, and a lone pane is framed too.
+- Frame: square corners (radius 0), a 2px `border` outline, and a 2px `#f0a04b` outline when focused. There is 8px between panes, and a lone pane is framed too. Panes other than the selected one fade with `veil: 0.15`.
 - **Header** (30px, `background`, 2px bottom rule in `border`, or `#f0a04b66` when focused):
   - A 6×6 square (`#f0a04b` when focused, `border` otherwise) and the program icon.
-  - The program name in upper case in the VGA font at 16px (`#f0a04b` when focused, `muted` otherwise).
-  - The folder (`~`-shortened) in MS Sans Serif 11px, `dim`.
+  - The pane's own name (set with Rename), else the program name, in upper case in the VGA font at 16px (`#f0a04b` when focused, `muted` otherwise).
+  - The folder (`~`-shortened), then ` · branch` when it is in a git repo, in MS Sans Serif 11px, `dim`.
+  - On a full-screen program (`program_background: true`), the header drops its own fill and shows the program's background. Text turns black or white, whichever contrasts more. The focused square and name use that color instead of orange.
   - The agent's status badge on the right, styled like the cards' badges.
   - On hover, split right, split down, zoom and close buttons appear. Each gets an orange 1px outline on hover.
 **Status bar** (28px, `chrome`, 2px top rule in `border`), left to right with 10px gaps, all in the VGA font at 16px:
@@ -50,6 +51,9 @@ Inspired by typecraft's retro pixel Herdr setup: https://www.youtube.com/watch?v
 - `│`, then `N AGENTS` (`muted`).
 - One segment per status that has agents, most urgent first: a 6×6 square and `N NEEDS YOU` / `N BUSY` / `N DONE` / `N IDLE`, both in that status color. The busy square blinks.
 - On the right: the command palette's key as bound in `keys.json`, in a 1px `dim` keycap (11px UI font, since the VGA font has no ⌘ glyph), then `COMMANDS` in `dim`. Clicking it opens the palette.
+
+- **Settings > Look options** (root `options`): Pane gaps (Off, 4, 8 or 12, default 8), Fade other panes (default on; off sets `veil: 0`) and Status bar (default on; off hides the `status` block).
+- **Files and Changes panel**: both mods get `props: {bare: true}`. The `panel` column gives them a `background` fill and a square 2px `border` frame, like the panes.
 
 - **Terminal text**: the layout sets no `font`, `font_size`, `theme` or `colors`, so terminals keep exactly what `settings.json` gives them.
 
@@ -84,7 +88,9 @@ The scenes are 32×32 pixel art drawn at 2× scale: a beige CRT on a navy starfi
 
 - `layouts/pixel.json`: a clone of Herdr's `main`.
   - The `spaces` and `agents` blocks point to `pixel-spaces` (weight 2) and `pixel-agents` (weight 3), and the `tabs` block to `pixel-tabs`.
-  - The `main` block's `pane` is `{radius: 0, border: {width: 2, color: "border"}, focus: {width: 2, color: "#f0a04b"}, header: {content: {mod: "pixel-pane"}, height: 30, position: "top", reveal: "always"}, gap: 8, lone: true, background: "background"}`.
+  - The `main` block's `pane` is `{radius: 0, border: {width: 2, color: "border"}, focus: {width: 2, color: "#f0a04b"}, header: {content: {mod: "pixel-pane"}, height: 30, position: "top", reveal: "always", program_background: true}, gap: 8, veil: 0.15, lone: true, background: "background"}`.
+  - The `files` and `changes` blocks pass `{bare: true}`, and the `panel` column has `background: "background"` and `border: {width: 2, color: "border"}`.
+  - Root `options` declare `pane_gaps`, `fade` and `status_bar`, as described above. They need Herdr 0.1.19 or newer.
   - The `status` block points to `pixel-status`, and `sidebar-footer` to `pixel-chrome` (props `{footer: true}`).
   - Every other block uses Herdr's shipped mods: `workspace-chrome` (the brand bar), `files` and `changes`.
 - `mods/pixel-tabs`: a clone of Herdr's `tabs` mod with its items, buttons and panel toggles restyled. It calls `spaces`, `panes`, `run` (`tab.select`, `tab.move`, `tab.rename`, `tab.close`, `tab.prev`, `tab.next`, `layout.show`, `layout.hide`, `layout.select`, `window.*`), `openOverlay` (`new-menu`, `menu`), `window`, `layout`, `settings` and `shared` (`workspace.panels`).

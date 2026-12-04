@@ -5,6 +5,43 @@
     "version": "0.1.14"
   },
   "type": "row",
+  "options": {
+    "pane_gaps": {
+      "kind": "choice",
+      "label": "Pane gaps",
+      "description": "Space between split panes.",
+      "default": "8",
+      "choices": [
+        { "value": "0", "label": "Off" },
+        { "value": "4", "label": "4" },
+        { "value": "8", "label": "8" },
+        { "value": "12", "label": "12" }
+      ],
+      "set": {
+        "0": { "main": { "content": { "pane": { "gap": 0 } } } },
+        "4": { "main": { "content": { "pane": { "gap": 4 } } } },
+        "12": { "main": { "content": { "pane": { "gap": 12 } } } }
+      }
+    },
+    "fade": {
+      "kind": "switch",
+      "label": "Fade other panes",
+      "description": "Dim the panes you're not in.",
+      "default": true,
+      "set": {
+        "off": { "main": { "content": { "pane": { "veil": 0 } } } }
+      }
+    },
+    "status_bar": {
+      "kind": "switch",
+      "label": "Status bar",
+      "description": "The DOS-style status line under the panes.",
+      "default": true,
+      "set": {
+        "off": { "status": { "hidden": true } }
+      }
+    }
+  },
   "children": [
     {
       "id": "sidebar",
@@ -102,7 +139,8 @@
                     },
                     "reveal": "always",
                     "height": 30,
-                    "position": "top"
+                    "position": "top",
+                    "program_background": true
                   },
                   "background": "background",
                   "border": {
@@ -115,6 +153,7 @@
                   },
                   "radius": 0,
                   "gap": 8,
+                  "veil": 0.15,
                   "lone": true
                 }
               }
@@ -131,14 +170,20 @@
                       "id": "files",
                       "type": "block",
                       "content": {
-                        "mod": "files"
+                        "mod": "files",
+                        "props": {
+                          "bare": true
+                        }
                       }
                     },
                     {
                       "id": "changes",
                       "type": "block",
                       "content": {
-                        "mod": "changes"
+                        "mod": "changes",
+                        "props": {
+                          "bare": true
+                        }
                       }
                     }
                   ],
@@ -150,6 +195,11 @@
               },
               "min": 280,
               "max": 900,
+              "background": "background",
+              "border": {
+                "width": 2,
+                "color": "border"
+              },
               "hidden": true
             }
           ],
