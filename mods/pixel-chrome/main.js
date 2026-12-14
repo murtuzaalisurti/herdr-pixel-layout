@@ -46,11 +46,12 @@ export default class WorkspaceChrome extends View {
         .on_click(action).child(svg(`mods/pixel-chrome/${icon}.svg`).size(14))
         .when(!collapsed, el => el.child(div().font_family(PX).text_size(16).line_height("16px").child(label.toUpperCase())));
       // An update waiting: a square, blinking.
+      const { app, mode } = updates();
       const ready = div().size(6).bg(ORANGE).loop("opacity", { from: 0.2, to: 1, period: 1200 });
       return v_flex().size_full().bg(t.chrome).border_t(2).border_color(t.border).px(8).pt(5).pb(8).gap(1)
         .when(collapsed, el => el.px(0).items_center())
         .child(row("settings", "settings", "Settings", false, () => run("app.settings"))
-          .when(Boolean(updates().app.ready), el => el.child(collapsed ? ready.absolute().top(5).right(6) : ready)))
+          .when(Boolean(app.ready || (app.available && !(mode === "auto" && app.downloading))), el => el.child(collapsed ? ready.absolute().top(5).right(6) : ready)))
         .child(row("machine", "plus", "Add machine", true, () => run("mod.open", { name: "machine-add" })));
     }
     return h_flex().size_full().bg(t.chrome).pl(collapsed ? 6 : 14).pr(10).gap(4).items_center().text_size(13.5)

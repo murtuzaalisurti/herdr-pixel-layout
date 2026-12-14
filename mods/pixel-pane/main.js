@@ -24,7 +24,7 @@ function icon(p, size, color) {
 function folder(cwd) {
   if (!cwd) return "";
   const h = home();
-  return cwd === h ? "~" : cwd.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;
+  return cwd === h ? "~" : (cwd.startsWith(h + "/") || cwd.startsWith(h + "\\")) ? "~" + cwd.slice(h.length) : cwd;
 }
 
 // Same as Herdr's sheet-pane: text colors that read on a full-screen program's background.
@@ -46,10 +46,6 @@ function programInk(theme, background) {
 export default class Pane extends View {
   init() { this.hovered = false; }
 
-  me() {
-    return panes().find((p) => p.pane === props()?.pane);
-  }
-
   button(t, id, icon, command, args) {
     return div()
       .id(id)
@@ -66,12 +62,15 @@ export default class Pane extends View {
   }
 
   render(cx) {
-    const p = this.me();
+    const all = panes();
+    const p = all.find((p) => p.pane === props()?.pane);
     if (!p) return div();
     const background = p.program_background;
     const t = background ? programInk(theme(), background) : theme();
     const accent = background ? t.foreground : ORANGE;
-    const name = p.name || ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
+    // A program that sets no title leaves the terminal's address ("t16"): that isn't a name.
+    const title = p.title && p.title !== p.terminal && !/^t\d+$/.test(p.title) ? p.title : null;
+    const name = p.name || ((p.program?.agent || p.program?.shell) && p.program.name) || title || p.program?.name || "shell";
     const pic = icon(p.program, 14, t.dim);
     const st = p.status;
     const pane = p.pane;
@@ -90,6 +89,11 @@ export default class Pane extends View {
       .child(div().size(6).flex_none().bg(p.focused ? accent : t.border))
       .child(div().flex_none().truncate().max_w(260).font_family(PX).text_size(16).line_height("16px")
         .text_color(p.focused ? accent : t.muted).child(name.toUpperCase()))
+      .when(p.zoomed, el => el.child(h_flex().id(`ph-zoomed-${pane}`).flex_none().px(4).h(15).gap(4).items_center()
+        .border_1().border_color(accent).bg(accent + "1f").cursor_pointer()
+        .font_family(PXS).font_weight(700).text_size(11).text_color(accent).tooltip("Show all panes")
+        .on_click((_e, cx) => { cx.stop_propagation(); run("pane.zoom", { pane }); })
+        .child(`ZOOMED · ${all.filter(o => o.tab === p.tab).length} PANES`)))
       .child(div().flex_1().truncate().font_family(PXS).text_size(11).text_color(t.dim).child(p.branch ? `${folder(p.cwd)} · ${p.branch}` : folder(p.cwd)))
       .when(Boolean(st), el => el.child(div().flex_none().px(4).h(15).flex().items_center().border_1().border_color(t[st] ?? t.dim)
         .font_family(PXS).font_weight(700).text_size(11).text_color(t[st] ?? t.dim).child(BADGE[st] ?? st.toUpperCase())))

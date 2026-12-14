@@ -32,7 +32,8 @@ Inspired by typecraft's retro pixel Herdr setup: https://www.youtube.com/watch?v
   - The active tab has a `#f0a04b` outline, a `#f0a04b1f` fill and `foreground` text, and ends with a pixel `x` that closes it.
   - Hover turns an inactive outline `input`.
   - Tab status after the name: a 7×10 block in `working` that blinks while working, a `!` in `blocked`, or a `*` in `done`.
-- **Right side**: `+` (opens Herdr's new-tab menu), then `FILES` and `CHANGES` in the VGA font with their icons. An open panel's button gets the orange outline and fill. On Linux and Windows the window buttons follow.
+  - When tabs overflow, edge fades and `< N` / `N >` count boxes appear on either side instead of a scrollbar; clicking a count opens a pixel popup to jump to any hidden tab.
+- **Right side**: `+` (opens Herdr's new-tab menu) beside the tabs, then `FILES` and `CHANGES` in the VGA font with their icons (dropping to icon-only on narrow windows). An open panel's button gets the orange outline and fill. On Linux and Windows the window buttons follow.
 
 **Panes**, the frame around each terminal, set on the `main` block:
 
@@ -40,6 +41,7 @@ Inspired by typecraft's retro pixel Herdr setup: https://www.youtube.com/watch?v
 - **Header** (30px, `background`, 2px bottom rule in `border`, or `#f0a04b66` when focused):
   - A 6×6 square (`#f0a04b` when focused, `border` otherwise) and the program icon.
   - The pane's own name (set with Rename), else the program name, in upper case in the VGA font at 16px (`#f0a04b` when focused, `muted` otherwise).
+  - When zoomed, a clickable `ZOOMED · N PANES` badge unzooms the pane.
   - The folder (`~`-shortened), then ` · branch` when it is in a git repo, in MS Sans Serif 11px, `dim`.
   - On a full-screen program (`program_background: true`), the header drops its own fill and shows the program's background. Text turns black or white, whichever contrasts more. The focused square and name use that color instead of orange.
   - The agent's status badge on the right, styled like the cards' badges.
